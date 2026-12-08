@@ -1,0 +1,10 @@
+#offset 1
+mov $1,$0
+dir $1,2
+mov $2,$1
+nrt $2,2
+pow $2,2
+equ $2,$1
+dgs $0,2
+add $0,$2
+mod $0,2
