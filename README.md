@@ -21,3 +21,21 @@ Removing the addition of 11 before multiplication by 4 reduces the loop from 4(n
 ### Reproduce
 
 Run [the checks](checks/verify_pair.py) with `python3 checks/verify_pair.py` from the repository root. Only the standard library is required. The script checks the factorization and primality, then derives the octagon digits using integer square roots. For k = 64 × 10^1998, the squared scaled perimeter is 2k − √(2k²). Since the radical is irrational, its ceiling is its integer square root plus one. The script does not run the native interpreter or benchmark execution.
+
+## Deep review · December 2026
+
+The table reports native interpreter steps for the first 64 inputs, starting at each OEIS offset. Click a step count for the exact program. Miner outputs and review-time revisions have separate provenance. The last column gives the number of independently checked terms per linked file. These are finite checks, with no priority claim or general equivalence guarantee.
+
+| OEIS | Snapshot | Miner | Review | Terms |
+|---|---:|---:|---:|---:|
+| [A276234](https://oeis.org/A276234) | 13248 | — | [192](programs/review/A276234.asm) | 1024 |
+| [A336651](https://oeis.org/A336651) | 11306 | [6470](programs/miner/A336651.asm) | [2974](programs/review/A336651.asm) | 4096 |
+| [A290106](https://oeis.org/A290106) | 118479 | [43314](programs/miner/A290106.asm) | [28214](programs/review/A290106.asm) | 1024 |
+| [A359430](https://oeis.org/A359430) | 9646 | [7598](programs/miner/A359430.asm) | [7406](programs/review/A359430.asm) | 512 |
+| [A069192](https://oeis.org/A069192) | 56782 | [43342](programs/miner/A069192.asm) | — | 256 |
+| [A032665](https://oeis.org/A032665) | 951396 | [795328](programs/miner/A032665.asm) | [781140](programs/review/A032665.asm) | 256 |
+| [A053577](https://oeis.org/A053577) | 920829 | [724835](programs/miner/A053577.asm) | [650903](programs/review/A053577.asm) | 256 |
+
+A276234 is a definition-based repair. Removing every factor of two fails at 512, where division by gcd(512,256) gives 2. The snapshot baseline was timed on the first 64 inputs only. A336651 and A290106 independently dropped the same Boolean conversion in divisor search. The review variants use the radical of the odd part and prime counting respectively. A069192 retains the shorter miner variant.
+
+Run `python3 checks/verify_deep.py /path/to/built/miner` with the pinned programs snapshot. The checker raises the worker budget to 2,000,000 steps and 12 seconds per request, without modifying the miner configuration. Step counts do not measure elapsed time. See the source credits in each ASM and [the upstream license](programs/LICENSE).
