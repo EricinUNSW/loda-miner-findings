@@ -39,3 +39,11 @@ The table reports native interpreter steps for the first 64 inputs, starting at 
 A276234 is a definition-based repair. Removing every factor of two fails at 512, where division by gcd(512,256) gives 2. The snapshot baseline was timed on the first 64 inputs only. A336651 and A290106 independently dropped the same Boolean conversion in divisor search. The review variants use the radical of the odd part and prime counting respectively. A069192 retains the shorter miner variant.
 
 Run `python3 checks/verify_deep.py /path/to/built/miner` with the pinned programs snapshot. The checker raises the worker budget to 2,000,000 steps and 12 seconds per request, without modifying the miner configuration. Step counts do not measure elapsed time. See the source credits in each ASM and [the upstream license](programs/LICENSE).
+
+## A227140 · loop elimination (2026-12-15)
+
+[Three-instruction program](programs/miner/A227140.asm) · [OEIS definition](https://oeis.org/A227140) · [snapshot by tazzduke](https://github.com/loda-lang/loda-programs/blob/f1b383b2344ab03ae8f79f41289360a6bd4394bd/oeis/227/A227140.asm)
+
+The loop counter follows 18 → 9 → 4 → 2 → 1 → 0. Five conditional divisions remove exactly min(5, v₂(n)) factors of two for positive n. Their product is gcd(n, 32). At zero both implementations return zero since gcd(0, 32) = 32. This directly implements the known definition. The earlier [A276234 review](programs/review/A276234.asm) uses the same pattern with 256 and offset 1.
+
+Native loda-cpp replay of both programs agreed with Python n // math.gcd(n, 32) for 0 ≤ n < 65,536. Static instructions fell from 7 to 3. Interpreter steps fell from 1,408 to 192 over the first 64 terms and from 11,792 to 1,608 over the first 536. The miner reported 116.0 → 46.7 µs per validation group locally. Timing was not independently reproduced.
