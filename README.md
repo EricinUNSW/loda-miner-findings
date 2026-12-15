@@ -47,3 +47,13 @@ Run `python3 checks/verify_deep.py /path/to/built/miner` with the pinned program
 The loop counter follows 18 → 9 → 4 → 2 → 1 → 0. Five conditional divisions remove exactly min(5, v₂(n)) factors of two for positive n. Their product is gcd(n, 32). At zero both implementations return zero since gcd(0, 32) = 32. This directly implements the known definition. The earlier [A276234 review](programs/review/A276234.asm) uses the same pattern with 256 and offset 1.
 
 Native loda-cpp replay of both programs agreed with Python n // math.gcd(n, 32) for 0 ≤ n < 65,536. Static instructions fell from 7 to 3. Interpreter steps fell from 1,408 to 192 over the first 64 terms and from 11,792 to 1,608 over the first 536. The miner reported 116.0 → 46.7 µs per validation group locally. Timing was not independently reproduced.
+
+## A074840 · review-stage simplification (2026-12-15)
+
+[Six instructions](programs/review/A074840.asm) · [Definition](https://oeis.org/A074840) · [Science United reference](https://github.com/loda-lang/loda-programs/blob/f1b383b2344ab03ae8f79f41289360a6bd4394bd/oeis/074/A074840.asm)
+
+The miner's approximation floor(75n/128) first fails at n=99 (58 instead of 57). This separate rewrite keeps 2n in the output register and builds 2n² in the other. It returns 2n − floor(√(2n²)) − 1 = floor(c n) for c = 2 − √2, since n√2 is irrational for positive integers n.
+
+Proof from the recurrence: floor(c) = 0. Given a = floor(c n), the increment condition a+1 < √2(n−a) is equivalent to a+1 < c(n+1). Since 0 < c < 1 and c(n+1) is irrational, this is precisely when the floor increases by one.
+
+Both native programs matched the integer-only recurrence for n=1 through 100,000. Steps fell from 512 to 384 for 64 terms and from 800,000 to 600,000 overall. No wall-clock speedup is claimed. Run `python3 checks/verify_A074840.py /path/to/loda /path/to/reference.asm` with the linked reference.
