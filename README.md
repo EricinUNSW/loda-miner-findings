@@ -57,3 +57,21 @@ The miner's approximation floor(75n/128) first fails at n=99 (58 instead of 57).
 Proof from the recurrence: floor(c) = 0. Given a = floor(c n), the increment condition a+1 < √2(n−a) is equivalent to a+1 < c(n+1). Since 0 < c < 1 and c(n+1) is irrational, this is precisely when the floor increases by one.
 
 Both native programs matched the integer-only recurrence for n=1 through 100,000. Steps fell from 512 to 384 for 64 terms and from 800,000 to 600,000 overall. No wall-clock speedup is claimed. Run `python3 checks/verify_A074840.py /path/to/loda /path/to/reference.asm` with the linked reference.
+
+## Divisor programs · 2026-12-16
+
+Two miner disagreements prompted three review-stage rewrites. The original candidates fail at 125 for A060904 and 81 for A377518. Only the rewrites are archived here.
+
+| Program | Instructions | Native steps for n = 1 through 64 |
+| --- | ---: | ---: |
+| [A060904](programs/review/A060904.asm) | 6 → 3 | 426 → 192 |
+| [A377518 standalone](programs/review/A377518.asm) | 18 → 15 | 375,664 → 3,600 |
+| [A377518 with sequence calls](programs/review/A377518-seq.asm) | 18 → 4 | 375,664 → 16,202 |
+
+For [A060904](https://oeis.org/A060904), dividing n by its 5-free part leaves exactly the largest power of 5 dividing n.
+
+For [A377518](https://oeis.org/A377518), [A207481](https://oeis.org/A207481) requires each prime exponent e to be at most p. The maximum divisor retains min(e,p) copies of each prime. The standalone loop visits integers from 2 through floor(log₂ n)+1. Removing all smaller prime factors from the working copy leaves no composite divisor equal to the current trial integer. For each prime p the program removes max(e−p,0) copies from the output. Larger primes cannot exceed the exponent cap since e ≤ floor(log₂ n).
+
+The short version multiplies A327936 by A327937. On prime powers their specified exponents are the indicator of e ≥ p and min(e,p−1), respectively. Their sum is min(e,p). This argument assumes the dependencies implement their definitions.
+
+Run [the replay](checks/verify_divisors.py) with `python3 checks/verify_divisors.py /path/to/LODA-Miner-Current`. All three rewrites passed independent checks on 1–20,000 and six larger inputs. The largest input (10,125,000) uses an input addition to accommodate the worker's offset limit. The unmodified programs were used for step counts. These counts do not establish wall-clock speedups.
