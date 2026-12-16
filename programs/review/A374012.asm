@@ -1,0 +1,53 @@
+; A374012 | Review-stage implementation | Apache-2.0
+#offset 1
+mov $1,$0
+nrt $1,6
+mov $2,1
+mov $3,$1
+trn $3,2
+lpb $3
+  mov $4,$3
+  add $4,2
+  pow $4,6
+  mov $5,$0
+  div $5,$4
+  add $5,1
+  mul $2,$5
+  sub $3,1
+lpe
+mov $6,$0
+lpb $2
+  sub $2,1
+  mov $7,$2
+  mov $8,$0
+  mov $9,0
+  mov $3,$1
+  trn $3,2
+  lpb $3
+    mov $4,$3
+    add $4,2
+    pow $4,6
+    mov $5,$0
+    div $5,$4
+    add $5,1
+    mov $10,$7
+    mod $10,$5
+    div $7,$5
+    add $9,$10
+    mul $10,$4
+    sub $8,$10
+    sub $3,1
+  lpe
+  mov $10,$8
+  leq $10,-1
+  mul $10,$0
+  add $9,$10
+  max $8,0
+  mov $11,$8
+  div $11,64
+  mod $8,64
+  add $9,$11
+  add $9,$8
+  min $6,$9
+lpe
+mov $0,$6

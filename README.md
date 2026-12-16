@@ -81,3 +81,21 @@ Run [the replay](checks/verify_divisors.py) with `python3 checks/verify_divisors
 [Independent implementation](programs/review/A248106.asm) · [Proof and replay notes](A248106.md) · [Verifier](checks/verify_A248106.py)
 
 The least k is 182, not 183. The review implementation uses binary search with adaptive integer precision. Native replay passed the first 1,000 terms and two larger inputs against exact rational bounds. On the original 61-term prefix, interpreter steps fell from 234,269 to 90,870. Static length increased from 17 to 82 instructions.
+
+## December 16, 2026 · three selected findings
+
+| OEIS | Source and implementation | Independent checks | Steps on first 64 inputs |
+| --- | --- | ---: | ---: |
+| [A135481](https://oeis.org/A135481) | [Miner XOR](programs/miner/A135481.asm) and [simplified XOR](programs/review/A135481.asm) | 65,536 each | 701 upstream → 448 miner → 256 simplified |
+| [A327938](https://oeis.org/A327938) | [Review generalization](programs/review/A327938.asm) | 20,000 | 11,503 upstream → 1,648 |
+| [A374012](https://oeis.org/A374012) | [Review implementation](programs/review/A374012.asm) | 10,000 | 5,376 (no snapshot reference) |
+
+Run [the replay](checks/verify_dec16.py) with `python3 checks/verify_dec16.py /path/to/LODA-Miner-Current` using the built 3.2 worker and the pinned snapshot. Counts measure interpreter steps. Integer arguments and proofs below assume adequate resources.
+
+**A135481.** The miner found ceil(n/2) XOR floor(n/2). For even n the halves are equal. For n=2k+1, incrementing k flips exactly 1+v₂(k+1) low bits, giving 2^v₂(n+1)−1.
+
+**A327938.** The mined shortcut stripped powers of 4 and 27 but failed at 3125. The review visits increasing d and strips all factors d^d. At a prime p the remaining exponent becomes e mod p. A composite d cannot act because a smaller prime divisor p already has exponent below p. Once d^d exceeds the remaining value, no later divisor can act. The loop quotient strictly decreases until zero.
+
+**A374012.** The mined base-64 digit sum gives 36 instead of 1 at 729. The 51-instruction review program enumerates the counts of j^6 for every j from 3 through floor(n^(1/6)), using mixed radices floor(n/j^6)+1. Over-budget tuples receive a penalty of n and cannot improve the initial all-ones solution. For each feasible remainder r the minimum cost is floor(r/64)+(r mod 64), since one 64 replaces 64 ones. This covers every representation. The verifier uses a separate dynamic program. Runtime can grow rapidly as more sixth powers enter the search.
+
+**Provenance check before publication.** Seiichi Manyama's OEIS entry dates to June 25, 2024 and lists PARI and Python programs, including Python by Chai Wah Wu. The expected file `oeis/374/A374012.asm` was absent in both the [miner snapshot](https://github.com/loda-lang/loda-programs/tree/f1b383b2344ab03ae8f79f41289360a6bd4394bd/oeis/374) and [later upstream tree](https://github.com/loda-lang/loda-programs/tree/d97d84d22f6abd7b2e6fc79ebb0e91acb9bdc8a6/oeis/374). Searches for A374012 in GitHub assembly code and upstream commit messages found no earlier LODA implementation. Coverage is incomplete. No priority claim is made.
