@@ -75,3 +75,9 @@ For [A377518](https://oeis.org/A377518), [A207481](https://oeis.org/A207481) req
 The short version multiplies A327936 by A327937. On prime powers their specified exponents are the indicator of e ≥ p and min(e,p−1), respectively. Their sum is min(e,p). This argument assumes the dependencies implement their definitions.
 
 Run [the replay](checks/verify_divisors.py) with `python3 checks/verify_divisors.py /path/to/LODA-Miner-Current`. All three rewrites passed independent checks on 1–20,000 and six larger inputs. The largest input (10,125,000) uses an input addition to accommodate the worker's offset limit. The unmodified programs were used for step counts. These counts do not establish wall-clock speedups.
+
+## A248106 · correction at n=82
+
+[Independent implementation](programs/review/A248106.asm) · [Proof and replay notes](A248106.md) · [Verifier](checks/verify_A248106.py)
+
+The least k is 182, not 183. The review implementation uses binary search with adaptive integer precision. Native replay passed the first 1,000 terms and two larger inputs against exact rational bounds. On the original 61-term prefix, interpreter steps fell from 234,269 to 90,870. Static length increased from 17 to 82 instructions.
