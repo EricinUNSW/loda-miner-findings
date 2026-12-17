@@ -99,3 +99,11 @@ Run [the replay](checks/verify_dec16.py) with `python3 checks/verify_dec16.py /p
 **A374012.** The mined base-64 digit sum gives 36 instead of 1 at 729. The 51-instruction review program enumerates the counts of j^6 for every j from 3 through floor(n^(1/6)), using mixed radices floor(n/j^6)+1. Over-budget tuples receive a penalty of n and cannot improve the initial all-ones solution. For each feasible remainder r the minimum cost is floor(r/64)+(r mod 64), since one 64 replaces 64 ones. This covers every representation. The verifier uses a separate dynamic program. Runtime can grow rapidly as more sixth powers enter the search.
 
 **Provenance check before publication.** Seiichi Manyama's OEIS entry dates to June 25, 2024 and lists PARI and Python programs, including Python by Chai Wah Wu. The expected file `oeis/374/A374012.asm` was absent in both the [miner snapshot](https://github.com/loda-lang/loda-programs/tree/f1b383b2344ab03ae8f79f41289360a6bd4394bd/oeis/374) and [later upstream tree](https://github.com/loda-lang/loda-programs/tree/d97d84d22f6abd7b2e6fc79ebb0e91acb9bdc8a6/oeis/374). Searches for A374012 in GitHub assembly code and upstream commit messages found no earlier LODA implementation. Coverage is incomplete. No priority claim is made.
+
+## A331739 · December 17, 2026
+
+[Three-instruction program](programs/review/A331739.asm) · [OEIS](https://oeis.org/A331739) · [Reference](https://github.com/loda-lang/loda-programs/blob/f1b383b2344ab03ae8f79f41289360a6bd4394bd/oeis/331/A331739.asm)
+
+For every positive integer n, write n = 2^k m with m odd. Every odd divisor of n divides m, so m is the largest one. The miner clears register 1 and adds n. A single move does the same. Repeated exact division by 2 then leaves m in register 1, and subtraction returns n − m. The reference loop sums n/2 through n/2^k, giving the same result by the geometric sum (zero for k = 0).
+
+All three programs matched an independent low-bit calculation for n = 1 through 65,536 and at 2^k and both neighbors for k = 17 through 23. The reference, miner and review versions used 509, 256 and 192 native interpreter steps respectively over the first 64 inputs. No elapsed-time claim is made. Run [the check](checks/verify_A331739.py) with `python3 checks/verify_A331739.py /path/to/LODA-Miner-Current`.
