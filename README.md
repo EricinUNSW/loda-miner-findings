@@ -107,3 +107,13 @@ Run [the replay](checks/verify_dec16.py) with `python3 checks/verify_dec16.py /p
 For every positive integer n, write n = 2^k m with m odd. Every odd divisor of n divides m, so m is the largest one. The miner clears register 1 and adds n. A single move does the same. Repeated exact division by 2 then leaves m in register 1, and subtraction returns n − m. The reference loop sums n/2 through n/2^k, giving the same result by the geometric sum (zero for k = 0).
 
 All three programs matched an independent low-bit calculation for n = 1 through 65,536 and at 2^k and both neighbors for k = 17 through 23. The reference, miner and review versions used 509, 256 and 192 native interpreter steps respectively over the first 64 inputs. No elapsed-time claim is made. Run [the check](checks/verify_A331739.py) with `python3 checks/verify_A331739.py /path/to/LODA-Miner-Current`.
+
+## Highest dividing powers · December 17, 2026
+
+[New A038500 rewrite](programs/review/A038500.asm) · [Earlier A060904 rewrite](programs/review/A060904.asm) · [Replay](checks/verify_power_divisors.py)
+
+For positive n and any fixed integer b ≥ 2, copy n, strip all factors of b from the copy with `dir`, and divide n by the result. If k is maximal with b^k dividing n, write n = b^k m. Each successful division removes one b, and the process stops at m because b does not divide m. The quotient is exactly b^k. Composite bases work even when m and b share a factor, e.g. 72 = 6² × 2.
+
+This pattern is already used in the [pinned upstream tree](https://github.com/loda-lang/loda-programs/tree/f1b383b2344ab03ae8f79f41289360a6bd4394bd/oeis) for bases 4, 6, 7, 8, 9 and 11 (A234957, A234959, A268354, A268355, A264981, A268357). Their first 64 inputs cost 192 steps each. Base 3 improves from 256 to 192 and base 5 from 426 to 192. For base 2 the existing A006519 bitwise code wins at 128 steps. These are interpreter counts only.
+
+Run `python3 checks/verify_power_divisors.py /path/to/LODA-Miner-Current`. The native worker passed 127,285 base/input pairs for bases 2 through 32, covering n = 1 through 4,096 and larger powers below ten million with their immediate neighbors. The oracle enumerates powers and tests divisibility directly.
